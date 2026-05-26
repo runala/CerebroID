@@ -1,0 +1,6 @@
+@Cerebroid.Api_HostAddress = http://localhost:5122
+
+GET {{Cerebroid.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
