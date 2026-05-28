@@ -121,8 +121,8 @@ If `Auth:ApiKey` is not set, protected routes return **503**. Invalid or missing
 | GET | `/users` | Users eligible to move between groups (see below) |
 | GET | `/users/search` | Search eligible users by UPN or name (`?q=&limit=15`, min 2 chars) |
 | GET | `/users/{userId}` | One eligible user with their allowed group memberships |
-| POST | `/groups/{groupId}/members/schedule` | Schedule temporary membership for **one** user |
-| POST | `/groups/{groupId}/members/schedule/bulk` | Schedule temporary membership for **many** users as **one batch** |
+| POST | `/schedules` | Schedule temporary membership for **one** user |
+| POST | `/schedules/bulk` | Schedule temporary membership for **many** users as **one batch** |
 | GET | `/schedules` | List single-user schedules (optional `?status=&groupId=&userId=`) |
 | GET | `/schedules/{id}` | Get one single-user schedule |
 | DELETE | `/schedules/{id}` | Cancel a pending/active single-user schedule |
@@ -131,13 +131,13 @@ If `Auth:ApiKey` is not set, protected routes return **503**. Invalid or missing
 | DELETE | `/schedules/batches/{id}` | Cancel entire batch |
 | DELETE | `/schedules/batches/{batchId}/members/{userId}` | Remove one member from a batch (skip add, or remove early if already active) |
 
-### Bulk batch (`POST .../schedule/bulk`)
+### Bulk batch (`POST /schedules/bulk`)
 
-Creates **one** batch row plus member rows (not one schedule per user). Body includes the same time window fields as a single schedule, plus `userIds` (GUID array) and optional `sourceGroupId` for UI context.
+Creates **one** batch row plus member rows (not one schedule per user). Body includes `groupId`, the same time window fields as a single schedule, plus `userIds` (GUID array) and optional `sourceGroupId` for UI context.
 
-### Temporary membership (`POST .../schedule`)
+### Temporary membership (`POST /schedules`)
 
-Schedules a user to be **added** to an allowed group at `startsAt` (UTC) and **removed** at a fixed end time or after a duration. Specify **one** end condition:
+Schedules a user to be **added** to an allowed group at `startsAt` (UTC) and **removed** at a fixed end time or after a duration. Body includes `groupId` plus user identification (`userId` or `userPrincipalName`). Specify **one** end condition:
 
 | Field | Alias | Meaning |
 |-------|-------|---------|
@@ -193,14 +193,14 @@ curl -k -H "X-Api-Key: $API_KEY" -X POST https://localhost:PORT/groups/{groupId}
 curl -k -H "X-Api-Key: $API_KEY" -X DELETE https://localhost:PORT/groups/{groupId}/members/{userId}
 
 # Schedule with duration (minutes) — use duration or durationMinutes
-curl -k -H "X-Api-Key: $API_KEY" -X POST https://localhost:PORT/groups/{groupId}/members/schedule \
+curl -k -H "X-Api-Key: $API_KEY" -X POST https://localhost:PORT/schedules \
   -H "Content-Type: application/json" \
-  -d '{"userPrincipalName":"user@contoso.com","startsAt":"2026-05-27T10:00:00Z","duration":120}'
+  -d '{"groupId":"<group-id>","userPrincipalName":"user@contoso.com","startsAt":"2026-05-27T10:00:00Z","duration":120}'
 
 # Schedule with fixed end time — use endAt or endsAt
-curl -k -H "X-Api-Key: $API_KEY" -X POST https://localhost:PORT/groups/{groupId}/members/schedule \
+curl -k -H "X-Api-Key: $API_KEY" -X POST https://localhost:PORT/schedules \
   -H "Content-Type: application/json" \
-  -d '{"userId":"<user-object-id>","startsAt":"2026-05-27T10:00:00Z","endAt":"2026-05-27T18:00:00Z"}'
+  -d '{"groupId":"<group-id>","userId":"<user-object-id>","startsAt":"2026-05-27T10:00:00Z","endAt":"2026-05-27T18:00:00Z"}'
 
 # List pending schedules
 curl -k -H "X-Api-Key: $API_KEY" "https://localhost:PORT/schedules?status=Pending"

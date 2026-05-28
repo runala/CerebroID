@@ -128,8 +128,8 @@ export function fetchSchedules(filters?: ScheduleFilters) {
 	return cerebroidFetch<ScheduledMembershipDto[]>(`/schedules${qs ? `?${qs}` : ''}`);
 }
 
-export function postScheduleMembership(groupId: string, body: ScheduleGroupMemberRequest) {
-	return cerebroidFetch<ScheduledMembershipDto>(`/groups/${groupId}/members/schedule`, {
+export function postScheduleMembership(body: ScheduleGroupMemberRequest) {
+	return cerebroidFetch<ScheduledMembershipDto>('/schedules', {
 		method: 'POST',
 		body: JSON.stringify(body)
 	});
@@ -147,17 +147,11 @@ export function postScheduleEndSoon(id: string) {
 	return cerebroidFetch<ScheduledMembershipDto>(`/schedules/${id}/end-soon`, { method: 'POST' });
 }
 
-export function postScheduleBulk(
-	groupId: string,
-	body: ScheduleBulkGroupMembersRequest
-) {
-	return cerebroidFetch<ScheduledMembershipBatchDetailDto>(
-		`/groups/${groupId}/members/schedule/bulk`,
-		{
-			method: 'POST',
-			body: JSON.stringify(body)
-		}
-	);
+export function postScheduleBulk(body: ScheduleBulkGroupMembersRequest) {
+	return cerebroidFetch<ScheduledMembershipBatchDetailDto>('/schedules/bulk', {
+		method: 'POST',
+		body: JSON.stringify(body)
+	});
 }
 
 export function fetchScheduleBatches(filters?: {

@@ -15,7 +15,7 @@
 	import ScheduleEndModeField from '$lib/components/ScheduleEndModeField.svelte';
 	import ScheduleStartsField from '$lib/components/ScheduleStartsField.svelte';
 	import UserUpnPicker from '$lib/components/UserUpnPicker.svelte';
-	import type { ScheduleGroupMemberRequest } from '$lib/types/cerebroid';
+	import type { ScheduleTimeWindowFields } from '$lib/types/cerebroid';
 	import { notifications } from '$lib/stores/notifications.svelte';
 	import { errorMessage } from '$lib/utils/errors';
 	import { localDatetimeToUtcIso, nowLocalDatetimeInput } from '$lib/utils/datetime';
@@ -137,9 +137,9 @@
 		mode: 'endAt' | 'duration',
 		endAt: string,
 		duration: number
-	): ScheduleGroupMemberRequest | null {
+	): ScheduleTimeWindowFields | null {
 		if (!starts) return null;
-		const body: ScheduleGroupMemberRequest = {
+		const body: ScheduleTimeWindowFields = {
 			startsAt: localDatetimeToUtcIso(starts)
 		};
 		if (mode === 'endAt') {
@@ -177,12 +177,10 @@
 		busy = true;
 		try {
 			const batch = await scheduleBulkMembership({
-				targetGroupId,
-				body: {
-					...body,
-					userIds: [...selectedMemberIds],
-					sourceGroupId: gid
-				}
+				...body,
+				groupId: targetGroupId,
+				userIds: [...selectedMemberIds],
+				sourceGroupId: gid
 			});
 			notifications.success(`Created batch with ${batch.totalMembers} members`);
 			closeBulkModal();
@@ -209,12 +207,15 @@
 			notifications.error('Start time and end window are required');
 			return;
 		}
-		body.userPrincipalName = singleUpn.trim();
 		if (!confirm(`${singlePreview}?`)) return;
 
 		busy = true;
 		try {
-			await scheduleMembership({ groupId: singleTargetGroupId, body });
+			await scheduleMembership({
+				...body,
+				groupId: singleTargetGroupId,
+				userPrincipalName: singleUpn.trim()
+			});
 			notifications.success('Schedule created');
 			singleUpn = '';
 			closeSingleDialog();

@@ -36,6 +36,7 @@ const addMemberBodySchema = v.object({
 });
 
 const scheduleBodySchema = v.object({
+	groupId: guid,
 	userId: v.optional(v.string()),
 	userPrincipalName: v.optional(v.string()),
 	startsAt: v.string(),
@@ -103,9 +104,9 @@ async function refreshRequestedScheduleQueries() {
 }
 
 export const scheduleMembership = command(
-	v.object({ groupId: guid, body: scheduleBodySchema }),
-	async ({ groupId, body }): Promise<ScheduledMembershipDto> => {
-		const created = await api.postScheduleMembership(groupId, body as ScheduleGroupMemberRequest);
+	scheduleBodySchema,
+	async (body): Promise<ScheduledMembershipDto> => {
+		const created = await api.postScheduleMembership(body as ScheduleGroupMemberRequest);
 		await refreshRequestedScheduleQueries();
 		return created;
 	}
@@ -129,6 +130,7 @@ export const endScheduleSoon = command(guid, async (id): Promise<ScheduledMember
 });
 
 const scheduleBulkBodySchema = v.object({
+	groupId: guid,
 	startsAt: v.string(),
 	endAt: v.optional(v.string()),
 	endsAt: v.optional(v.string()),
@@ -156,15 +158,9 @@ export const getScheduleBatch = query(guid, async (id): Promise<ScheduledMembers
 );
 
 export const scheduleBulkMembership = command(
-	v.object({
-		targetGroupId: guid,
-		body: scheduleBulkBodySchema
-	}),
-	async ({ targetGroupId, body }): Promise<ScheduledMembershipBatchDetailDto> => {
-		const created = await api.postScheduleBulk(
-			targetGroupId,
-			body as ScheduleBulkGroupMembersRequest
-		);
+	scheduleBulkBodySchema,
+	async (body): Promise<ScheduledMembershipBatchDetailDto> => {
+		const created = await api.postScheduleBulk(body as ScheduleBulkGroupMembersRequest);
 		await refreshRequestedScheduleQueries();
 		return created;
 	}

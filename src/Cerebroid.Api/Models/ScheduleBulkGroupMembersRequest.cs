@@ -4,6 +4,8 @@ namespace Cerebroid.Api.Models;
 
 public sealed class ScheduleBulkGroupMembersRequest
 {
+    public Guid GroupId { get; set; }
+
     public DateTimeOffset StartsAt { get; set; }
 
     [JsonPropertyName("endAt")]

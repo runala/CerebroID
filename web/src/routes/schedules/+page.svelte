@@ -24,7 +24,7 @@
 	import ScheduleEndModeField from '$lib/components/ScheduleEndModeField.svelte';
 	import ScheduleStartsField from '$lib/components/ScheduleStartsField.svelte';
 	import UserUpnPicker from '$lib/components/UserUpnPicker.svelte';
-	import type { ScheduleGroupMemberRequest } from '$lib/types/cerebroid';
+	import type { ScheduleTimeWindowFields } from '$lib/types/cerebroid';
 	import {
 		scheduleStatuses,
 		type ScheduledMembershipBatchSummaryDto,
@@ -307,9 +307,9 @@
 		endMode: 'endAt' | 'duration',
 		endAtLocal: string,
 		durationMinutes: number
-	): ScheduleGroupMemberRequest | null {
+	): ScheduleTimeWindowFields | null {
 		if (!startsAtLocal) return null;
-		const body: ScheduleGroupMemberRequest = {
+		const body: ScheduleTimeWindowFields = {
 			startsAt: localDatetimeToUtcIso(startsAtLocal)
 		};
 		if (endMode === 'endAt') {
@@ -347,13 +347,18 @@
 			notifications.error('Complete the time window (end time or duration)');
 			return;
 		}
-		body.userPrincipalName = createUpn.trim();
 
 		if (!confirm(`${singlePreview}?\n\nThis schedules one user only.`)) return;
 
 		busy = true;
 		try {
-			await scheduleCommand(scheduleMembership({ groupId: createGroupId, body }));
+			await scheduleCommand(
+				scheduleMembership({
+					...body,
+					groupId: createGroupId,
+					userPrincipalName: createUpn.trim()
+				})
+			);
 			notifications.success('Single-user schedule created');
 			createUpn = '';
 			singleStartsAtLocal = '';
@@ -406,12 +411,10 @@
 		try {
 			const batch = await scheduleCommand(
 				scheduleBulkMembership({
-					targetGroupId: bulkTargetGroupId,
-					body: {
-						...body,
-						userIds: [...selectedMemberIds],
-						sourceGroupId: bulkSourceGroupId
-					}
+					...body,
+					groupId: bulkTargetGroupId,
+					userIds: [...selectedMemberIds],
+					sourceGroupId: bulkSourceGroupId
 				})
 			);
 			notifications.success(`Created batch with ${batch.totalMembers} members`);

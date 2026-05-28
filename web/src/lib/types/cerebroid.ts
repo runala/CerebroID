@@ -58,6 +58,7 @@ export type AddGroupMemberRequest = {
 };
 
 export type ScheduleGroupMemberRequest = {
+	groupId: string;
 	userId?: string;
 	userPrincipalName?: string;
 	startsAt: string;
@@ -66,6 +67,11 @@ export type ScheduleGroupMemberRequest = {
 	durationMinutes?: number;
 	duration?: number;
 };
+
+export type ScheduleTimeWindowFields = Pick<
+	ScheduleGroupMemberRequest,
+	'startsAt' | 'endAt' | 'endsAt' | 'durationMinutes' | 'duration'
+>;
 
 export type HealthResponse = {
 	status: string;

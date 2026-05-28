@@ -4,6 +4,8 @@ namespace Cerebroid.Api.Models;
 
 public sealed class ScheduleGroupMemberRequest
 {
+    public Guid GroupId { get; set; }
+
     public string? UserId { get; set; }
     public string? UserPrincipalName { get; set; }
 

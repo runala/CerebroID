@@ -10,15 +10,14 @@ public static class ScheduleEndpoints
 {
     public static IEndpointRouteBuilder MapScheduleEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/groups/{groupId:guid}/members/schedule", async (
-            Guid groupId,
+        app.MapPost("/schedules", async (
             ScheduleGroupMemberRequest request,
             ScheduledMembershipService schedules,
             CancellationToken ct) =>
         {
             try
             {
-                var created = await schedules.ScheduleAsync(groupId, request, ct);
+                var created = await schedules.ScheduleAsync(request.GroupId, request, ct);
                 return Results.Created($"/schedules/{created.Id}", created);
             }
             catch (GroupNotAllowedException ex)
@@ -115,15 +114,14 @@ public static class ScheduleEndpoints
             return item is null ? Results.NotFound() : Results.Ok(item);
         });
 
-        app.MapPost("/groups/{groupId:guid}/members/schedule/bulk", async (
-            Guid groupId,
+        app.MapPost("/schedules/bulk", async (
             ScheduleBulkGroupMembersRequest request,
             ScheduledMembershipBatchService batches,
             CancellationToken ct) =>
         {
             try
             {
-                var created = await batches.ScheduleBulkAsync(groupId, request, ct);
+                var created = await batches.ScheduleBulkAsync(request.GroupId, request, ct);
                 return Results.Created($"/schedules/batches/{created.Id}", created);
             }
             catch (GroupNotAllowedException ex)
